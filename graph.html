@@ -1,0 +1,90 @@
+
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <style>
+                body { margin: 0; background: #111111; overflow: hidden; }
+                #graph { width: 100%; height: 600px; }
+                #legend {
+                    position: absolute; top: 10px; left: 10px;
+                    background: rgba(0,0,0,0.6); padding: 10px 14px;
+                    border-radius: 8px; color: white; font-family: sans-serif; font-size: 13px;
+                }
+                .legend-item { display: flex; align-items: center; margin: 4px 0; }
+                .legend-dot {
+                    width: 12px; height: 12px; border-radius: 50%;
+                    margin-right: 8px; flex-shrink: 0;
+                }
+            </style>
+        </head>
+        <body>
+            <div id="graph"></div>
+            <div id="legend">
+                <b>Legend</b>
+                <div class="legend-item"><div class="legend-dot" style="background:orange"></div>Paper</div>
+                <div class="legend-item"><div class="legend-dot" style="background:skyblue"></div>Author</div>
+                <div class="legend-item"><div class="legend-dot" style="background:green"></div>Method</div>
+                <div class="legend-item"><div class="legend-dot" style="background:purple"></div>Domain</div>
+            </div>
+
+            <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+            <script src="https://cdn.jsdelivr.net/npm/3d-force-graph@1.73.0/dist/3d-force-graph.min.js"></script>
+            <script>
+                const nodesData = [{"id": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "label": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "color": "orange"}, {"id": "Alexander Htet Kyaw", "label": "Alexander Htet Kyaw", "color": "skyblue"}, {"id": "Discrete robotic assembly", "label": "Discrete robotic assembly", "color": "green"}, {"id": "3D generative AI", "label": "3D generative AI", "color": "purple"}, {"id": "Se Hwan Jeon", "label": "Se Hwan Jeon", "color": "skyblue"}, {"id": "Miana Smith", "label": "Miana Smith", "color": "skyblue"}, {"id": "Neil Gershenfeld", "label": "Neil Gershenfeld", "color": "skyblue"}];
+                const edgesData = [{"source": "Alexander Htet Kyaw", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "Discrete robotic assembly"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Se Hwan Jeon", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "Discrete robotic assembly"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Miana Smith", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "Discrete robotic assembly"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Neil Gershenfeld", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "Discrete robotic assembly"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Alexander Htet Kyaw", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Se Hwan Jeon", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Miana Smith", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Neil Gershenfeld", "target": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}, {"source": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "target": "3D generative AI"}];
+
+                const graphData = {
+                    nodes: nodesData.map(n => ({ id: n.id, label: n.label, color: n.color })),
+                    links: edgesData.map(e => ({ source: e.source, target: e.target }))
+                };
+
+                function createTextTexture(text) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 256; canvas.height = 64;
+                    const ctx = canvas.getContext('2d');
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.font = 'bold 20px Arial';
+                    ctx.fillStyle = 'white';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    const maxLen = 28;
+                    const display = text.length > maxLen ? text.substring(0, maxLen) + '…' : text;
+                    ctx.fillText(display, 128, 32);
+                    return new THREE.CanvasTexture(canvas);
+                }
+
+                const Graph = ForceGraph3D()(document.getElementById('graph'))
+                    .backgroundColor('#111111')
+                    .graphData(graphData)
+                    .nodeLabel('label')
+                    .nodeColor(node => node.color)
+                    .nodeOpacity(0.9)
+                    .nodeResolution(16)
+                    .nodeVal(6)
+                    .linkColor(() => 'rgba(200,200,200,0.4)')
+                    .linkWidth(1.2)
+                    .linkDirectionalParticles(2)
+                    .linkDirectionalParticleSpeed(0.004)
+                    .linkDirectionalParticleWidth(1.5)
+                    .nodeThreeObject(node => {
+                        const sprite = new THREE.Sprite(
+                            new THREE.SpriteMaterial({
+                                map: createTextTexture(node.label),
+                                transparent: true,
+                                depthWrite: false
+                            })
+                        );
+                        sprite.scale.set(60, 20, 1);
+                        return sprite;
+                    })
+                    .onNodeHover(node => {
+                        document.getElementById('graph').style.cursor = node ? 'pointer' : null;
+                    })
+                    .onNodeClick(node => {
+                        Graph.centerAt(node.x, node.y, 1000);
+                        Graph.zoom(4, 1000);
+                    });
+            </script>
+        </body>
+        </html>
+        

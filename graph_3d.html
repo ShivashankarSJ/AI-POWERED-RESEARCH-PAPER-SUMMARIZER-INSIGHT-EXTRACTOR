@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8"/>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; background:#111; overflow:hidden; font-family:sans-serif; }
+
+/* ── CARD (default small view) ── */
+#card {
+  position: relative;
+  width: 100%;
+  height: 500px;
+  background: #111;
+  border-radius: 12px;
+  border: 1px solid #2a2a2a;
+  overflow: hidden;
+}
+#graph-mini { width:100%; height:100%; }
+
+/* ── FULLSCREEN OVERLAY ── */
+#overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100vw; height: 100vh;
+  z-index: 2147483647;
+  background: #0a0a0a;
+}
+#overlay.show { display: block; }
+#graph-full { width:100%; height:100%; }
+
+/* ── EXPAND BUTTON on card ── */
+#expand-btn {
+  position: absolute;
+  top: 12px; right: 14px;
+  z-index: 10;
+  background: rgba(0,255,255,0.12);
+  border: 1px solid #00FFFF;
+  color: #00FFFF;
+  padding: 6px 16px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+#expand-btn:hover { background: rgba(0,255,255,0.25); }
+
+/* ── CLOSE BUTTON inside fullscreen ── */
+#close-btn {
+  position: fixed;
+  top: 16px; right: 20px;
+  z-index: 2147483647;
+  background: rgba(220,50,50,0.85);
+  border: none;
+  color: #fff;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+#close-btn:hover { background: rgb(220,50,50); }
+
+/* ── LEGEND ── */
+.legend {
+  position: absolute;
+  bottom: 14px; left: 14px;
+  display: flex; gap: 14px; flex-wrap: wrap;
+  z-index: 10;
+}
+.leg { display:flex; align-items:center; gap:5px; font-size:11px; color:#bbb; }
+.dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+</style>
+</head>
+<body>
+
+<!-- CARD VIEW -->
+<div id="card">
+  <div id="graph-mini"></div>
+  <button id="expand-btn" onclick="openFull()">⛶ Expand to Full Screen</button>
+  <div class="legend">
+    <div class="leg"><div class="dot" style="background:#f97316"></div>Paper</div>
+    <div class="leg"><div class="dot" style="background:#38bdf8"></div>Author</div>
+    <div class="leg"><div class="dot" style="background:#22c55e"></div>Method</div>
+    <div class="leg"><div class="dot" style="background:#a855f7"></div>Domain</div>
+  </div>
+</div>
+
+<!-- FULLSCREEN VIEW -->
+<div id="overlay">
+  <div id="graph-full"></div>
+  <button id="close-btn" onclick="closeFull()">✕ Close</button>
+  <div class="legend" style="position:fixed; bottom:20px; left:20px;">
+    <div class="leg"><div class="dot" style="background:#f97316"></div>Paper</div>
+    <div class="leg"><div class="dot" style="background:#38bdf8"></div>Author</div>
+    <div class="leg"><div class="dot" style="background:#22c55e"></div>Method</div>
+    <div class="leg"><div class="dot" style="background:#a855f7"></div>Domain</div>
+  </div>
+</div>
+
+<script src="https://unpkg.com/3d-force-graph@1.73.0/dist/3d-force-graph.min.js"></script>
+<script>
+const rawNodes = [{"id": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "label": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "color": "#f97316"}, {"id": "Alexander Htet Kyaw", "label": "Alexander Htet Kyaw", "color": "#38bdf8"}, {"id": "Discrete robotic assembly", "label": "Discrete robotic assembly", "color": "#22c55e"}, {"id": "3D generative AI", "label": "3D generative AI", "color": "#a855f7"}, {"id": "Se Hwan Jeon", "label": "Se Hwan Jeon", "color": "#38bdf8"}, {"id": "Miana Smith", "label": "Miana Smith", "color": "#38bdf8"}, {"id": "Neil Gershenfeld", "label": "Neil Gershenfeld", "color": "#38bdf8"}];
+const rawEdges = [{"from": "Alexander Htet Kyaw", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "Discrete robotic assembly"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Se Hwan Jeon", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "Discrete robotic assembly"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Miana Smith", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "Discrete robotic assembly"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Neil Gershenfeld", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "Discrete robotic assembly"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Alexander Htet Kyaw", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Se Hwan Jeon", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Miana Smith", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Neil Gershenfeld", "to": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}, {"from": "Making Physical Objects with Generative AI and Robotic Assembly: Considering Fabrication Constraints, Sustainability, Time, Functionality, and Accessibility", "to": "3D generative AI"}];
+
+// Build graph data — all nodes and links connected
+const gData = {
+  nodes: rawNodes.map(n => ({ id: n.id, name: n.label, color: n.color })),
+  links: rawEdges.map(e => ({ source: e.from, target: e.to }))
+};
+
+// Shared graph factory
+function buildGraph(container, bgColor) {
+  const G = ForceGraph3D()(container)
+    .backgroundColor(bgColor)
+    .graphData(gData)
+    .nodeLabel("name")
+    .nodeColor(n => n.color)
+    .nodeResolution(18)
+    .nodeRelSize(8)
+    .linkColor(() => "rgba(255,255,255,0.35)")
+    .linkWidth(2)
+    .linkDirectionalParticles(4)
+    .linkDirectionalParticleSpeed(0.005)
+    .linkDirectionalParticleWidth(2.5)
+    .d3AlphaDecay(0.015)
+    .d3VelocityDecay(0.25)
+    .onNodeClick(node => {
+      const d = 160;
+      const ratio = 1 + d / Math.hypot(node.x||1, node.y||1, node.z||1);
+      G.cameraPosition(
+        { x: node.x * ratio, y: node.y * ratio, z: node.z * ratio },
+        node, 900
+      );
+    });
+  return G;
+}
+
+// Mini graph
+const miniEl = document.getElementById("graph-mini");
+const miniG = buildGraph(miniEl, "#111111");
+miniG.width(miniEl.offsetWidth).height(500);
+
+// Full graph — lazy init on first expand
+let fullG = null;
+
+function openFull() {
+  document.getElementById("overlay").classList.add("show");
+  if (!fullG) {
+    const fullEl = document.getElementById("graph-full");
+    fullG = buildGraph(fullEl, "#0a0a0a");
+    fullG.width(window.innerWidth).height(window.innerHeight);
+  }
+}
+
+function closeFull() {
+  document.getElementById("overlay").classList.remove("show");
+}
+
+// Keep sizes correct on resize
+window.addEventListener("resize", () => {
+  miniG.width(miniEl.offsetWidth).height(500);
+  if (fullG) fullG.width(window.innerWidth).height(window.innerHeight);
+});
+</script>
+</body>
+</html>
